@@ -114,20 +114,20 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
       <div class="drop"><label for="f1">١) صورة من شهادة الثانوية العامة (أو ما يعادلها) *</label><input type="file" id="f1" accept="image/*,.pdf"><div class="err" id="e1"></div></div>
       <div class="drop"><label for="f2">٢) صورة من الهوية الوطنية (أو ما يثبت أن الأم سعودية مع الهوية) *</label><input type="file" id="f2" accept="image/*,.pdf"><div class="err" id="e2"></div></div>
     </div>
-    <div class="demo">
-      <strong>🧪 وضع المحاكاة (Demo Mode) — للمسؤول</strong>
-      <div><label><input type="checkbox" id="demoOn" checked> تفعيل المحاكاة (بدون ربط API)</label></div>
-      <div id="scen">
-        <label><input type="radio" name="sc" value="pass" checked> مطابق للشروط</label>
-        <label><input type="radio" name="sc" value="age"> غير مطابق: تجاوز العمر 25 سنة</label>
-        <label><input type="radio" name="sc" value="grad"> غير مطابق: مضى على التخرج أكثر من 5 سنوات</label>
-      </div>
-      <small style="color:var(--mu)">عند إيقاف المحاكاة تُستدعى الدالة <code>analyzeAttachments()</code> المهيأة للربط مع OCR/Vision AI عبر <code>CONFIG.apiEndpoint</code>.</small>
-    </div>
-    <div class="row"><button class="btn" id="scan">فحص المرفقات ومطابقة الشروط</button></div>
-    <ul class="scan hide" id="scanList"></ul>
-    <div id="result"></div>
+<button type="button" class="btn" onclick="unlockDemo()">وضع المسؤول</button>
+<div class="demo" id="demoBox" style="display:none;">
+  <strong>🛠️ وضع المحاكاة (Demo Mode) – للمسؤول</strong>
+  <div><label><input type="checkbox" id="demoOn"> تفعيل المحاكاة (بدون ربط API)</label></div>
+  <div id="scen">
+    <label><input type="radio" name="sc" value="pass" checked> مطابق للشروط</label>
+    <label><input type="radio" name="sc" value="age"> غير مطابق: تجاوز العمر 25 سنة</label>
+    <label><input type="radio" name="sc" value="grad"> غير مطابق: مضى على التخرج أكثر من 5 سنوات</label>
   </div>
+  <small style="color:var(--mu)">عند إيقاف المحاكاة تُستدعى الدالة <code>analyzeAttachments()</code> المهيأة للربط مع <code>CONFIG.apiEndpoint</code></small>
+  <div class="row"><button class="btn" id="scan">فحص المرفقات ومطابقة الشروط</button></div>
+  <ul class="scan hide" id="scanList"></ul>
+  <div id="result"></div>
+</div>
 </section>
 
 <!-- المرحلة 3 -->
@@ -342,6 +342,14 @@ $("seed").onclick=()=>{
 };
 $("clr").onclick=()=>{if($("clr").dataset.s){apps=[];save();renderAdmin();$("clr").textContent="مسح الطلبات";delete $("clr").dataset.s}else{$("clr").dataset.s=1;$("clr").textContent="اضغط مرة أخرى للتأكيد"}};
 show(1);
+function unlockDemo() {
+  const pass = prompt("Pass:");
+  if (pass === "1234") {
+    document.getElementById("demoBox").style.display = "block";
+  } else if (pass !== null) {
+    alert("Wrong");
+  }
+
 </script>
 </body>
 </html>
