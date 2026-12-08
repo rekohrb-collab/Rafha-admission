@@ -101,7 +101,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
   <div class="alert">⚠️ تنويه: هذا التقديم لا يُعد قبولاً نهائياً، وإنما هو مرحلة فرز مبدئية لمطابقة كامل الشروط، ويتم القبول النهائي حسب المقاعد الشاغرة.</div>
   <div class="card" style="margin-top:16px">
     <label class="chk"><input type="checkbox" id="ack"><span>أقرّ باطلاعي على الشروط والتنويه أعلاه</span></label>
-    <div class="row"><button class="btn" id="start" >بدء التحقق من الأهلية والتقديم</button></div>
+    <div class="row"><button class="btn" id="start" disabled>بدء التحقق من الأهلية والتقديم</button></div>
   </div>
 </section>
 
@@ -114,20 +114,20 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
       <div class="drop"><label for="f1">١) صورة من شهادة الثانوية العامة (أو ما يعادلها) *</label><input type="file" id="f1" accept="image/*,.pdf"><div class="err" id="e1"></div></div>
       <div class="drop"><label for="f2">٢) صورة من الهوية الوطنية (أو ما يثبت أن الأم سعودية مع الهوية) *</label><input type="file" id="f2" accept="image/*,.pdf"><div class="err" id="e2"></div></div>
     </div>
-<button type="button" class="btn" onclick="unlockDemo()">وضع المسؤول</button>
-<div class="demo" id="demoBox" style="display:none;">
-  <strong>🛠️ وضع المحاكاة (Demo Mode) – للمسؤول</strong>
-  <div><label><input type="checkbox" id="demoOn"> تفعيل المحاكاة (بدون ربط API)</label></div>
-  <div id="scen">
-    <label><input type="radio" name="sc" value="pass" checked> مطابق للشروط</label>
-    <label><input type="radio" name="sc" value="age"> غير مطابق: تجاوز العمر 25 سنة</label>
-    <label><input type="radio" name="sc" value="grad"> غير مطابق: مضى على التخرج أكثر من 5 سنوات</label>
+    <div class="demo">
+      <strong>🧪 وضع المحاكاة (Demo Mode) — للمسؤول</strong>
+      <div><label><input type="checkbox" id="demoOn" checked> تفعيل المحاكاة (بدون ربط API)</label></div>
+      <div id="scen">
+        <label><input type="radio" name="sc" value="pass" checked> مطابق للشروط</label>
+        <label><input type="radio" name="sc" value="age"> غير مطابق: تجاوز العمر 25 سنة</label>
+        <label><input type="radio" name="sc" value="grad"> غير مطابق: مضى على التخرج أكثر من 5 سنوات</label>
+      </div>
+      <small style="color:var(--mu)">عند إيقاف المحاكاة تُستدعى الدالة <code>analyzeAttachments()</code> المهيأة للربط مع OCR/Vision AI عبر <code>CONFIG.apiEndpoint</code>.</small>
+    </div>
+    <div class="row"><button class="btn" id="scan">فحص المرفقات ومطابقة الشروط</button></div>
+    <ul class="scan hide" id="scanList"></ul>
+    <div id="result"></div>
   </div>
-  <small style="color:var(--mu)">عند إيقاف المحاكاة تُستدعى الدالة <code>analyzeAttachments()</code> المهيأة للربط مع <code>CONFIG.apiEndpoint</code></small>
-  <div class="row"><button class="btn" id="scan">فحص المرفقات ومطابقة الشروط</button></div>
-  <ul class="scan hide" id="scanList"></ul>
-  <div id="result"></div>
-</div>
 </section>
 
 <!-- المرحلة 3 -->
@@ -199,11 +199,9 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
 
 <script>
 const CONFIG={submitUrl:"https://script.google.com/macros/s/AKfycbxwfzF5AKZwGt_yWtHmeU0bwdEcDxzfmrM_OrUp8Qa6uEXdJig4H6mkXdtdVgv35hqw/exec",apiEndpoint:"" /* ضع رابط خدمة OCR/Vision هنا، تستقبل FormData(certificate,id) وتعيد JSON: {nationalityOk,age,graduationYears} */};
-document.querySelectorAll("img.lg").forEach((el, idx, arr) => { if (idx) el.src = arr[0].src; });
-
+document.querySelectorAll("img.lg").forEach((i,k,l)=>{if(k)i.src=l[0].src});
 let FILES={},PEND=null;
-const $=id=>document.getElementById(id);
-const MAJ=["تقنية الدعم الفني للحاسب","تقنية الموارد البشرية"];
+const $=id=>document.getElementById(id), MAJ=["تقنية الدعم الفني للحاسب","تقنية الموارد البشرية"];
 const NOW=new Date(), KEY="rafha_apps_v1";
 let step=1, apps=[];
 try{apps=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){apps=[]}
@@ -214,7 +212,7 @@ const LABELS=["الشروط والتنويه","رفع المرفقات","بيا�
 function show(n){
   step=n;["s1","s2","s3","s4","s5"].forEach((s,i)=>$(s).classList.toggle("hide",i+1!==n));
   $("steps").classList.toggle("hide",n===5);
-$("steps").innerHTML=LABELS.map((l,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done":""}">${i+1}. ${l}</div>`).join("");
+  $("steps").innerHTML=LABELS.map((l,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done":""}">${i+1}. ${l}</div>`).join("");
   $("navAdmin").classList.toggle("on",n===5);$("navHome").classList.toggle("on",n!==5);
   window.scrollTo(0,0);if(n===5)renderAdmin();
 }
@@ -243,29 +241,29 @@ $("scan").onclick=async()=>{
   if(!cert||!id)return;
   const list=$("scanList"),res=$("result");res.innerHTML="";list.classList.remove("hide");
   const T=["قراءة بيانات الهوية والتحقق من الجنسية والعمر (≤ 25 سنة)","قراءة بيانات الشهادة والتحقق من تاريخ التخرج (≤ 5 سنوات)","مطابقة شروط القبول المباشر"];
-list.innerHTML=T.map((t,i)=>`<li id="sl${i}"><span class="sp" style="opacity:${i?.3:1}"></span>${t}</li>`).join("");
+  list.innerHTML=T.map((t,i)=>`<li id="sl${i}"><span class="sp" style="opacity:${i?.3:1}"></span>${t}</li>`).join("");
   $("scan").disabled=true;
   try{
     const run=analyzeAttachments({cert,id});
     await wait(1400);const data=await run;
     const ageBad=data.age>25, gradBad=data.graduationYears>5;
-const mark=(i,bad)=>$("sl"+i).innerHTML=`<span>${bad?"❌":"✅"}</span>${T[i]}`;
+    const mark=(i,bad)=>$("sl"+i).innerHTML=`<span>${bad?"❌":"✅"}</span>${T[i]}`;
     mark(0,ageBad);
     $("sl1").querySelector(".sp").style.opacity=1;await wait(1300);mark(1,gradBad);
     $("sl2").querySelector(".sp").style.opacity=1;await wait(1200);mark(2,ageBad||gradBad);
-    if(ageBad)res.innerHTML=<div class="msg no"><strong>نعتذر منك، لا يمكن استكمال الطلب.</strong><p>تبيّن من الفحص أن عمرك (${data.age} سنة) يتجاوز الحد الأقصى المسموح به وهو (25) سنة، لذا لا تنطبق عليك شروط القبول المباشر. نشكر لك اهتمامك ونتمنى لك التوفيق.</p></div>;
-    else if(gradBad)res.innerHTML=<div class="msg no"><strong>نعتذر منك، لا يمكن استكمال الطلب.</strong><p>تبيّن من الفحص أن مضى على تخرجك من المرحلة الثانوية أكثر من (5) سنوات، وهو ما يتجاوز المدة المسموح بها لشروط القبول المباشر. نشكر لك اهتمامك ونتمنى لك التوفيق.</p></div>;
-    else{res.innerHTML=<div class="msg ok"><strong>🎉 تهانينا! اجتزت مرحلة الفرز المبدئي.</strong><p>تمت مطابقة الشروط بنجاح، وسيتم نقلك الآن لاستكمال بيانات الطلب.</p></div>;await wait(1800);show(3)}
-  }catch(e){res.innerHTML=<div class="msg no"><strong>تعذر إتمام الفحص.</strong><p>${e.message}</p></div>}
+    if(ageBad)res.innerHTML=`<div class="msg no"><strong>نعتذر منك، لا يمكن استكمال الطلب.</strong><p>تبيّن من الفحص أن عمرك (${data.age} سنة) يتجاوز الحد الأقصى المسموح به وهو (25) سنة، لذا لا تنطبق عليك شروط القبول المباشر. نشكر لك اهتمامك ونتمنى لك التوفيق.</p></div>`;
+    else if(gradBad)res.innerHTML=`<div class="msg no"><strong>نعتذر منك، لا يمكن استكمال الطلب.</strong><p>تبيّن من الفحص أن مضى على تخرجك من المرحلة الثانوية أكثر من (5) سنوات، وهو ما يتجاوز المدة المسموح بها لشروط القبول المباشر. نشكر لك اهتمامك ونتمنى لك التوفيق.</p></div>`;
+    else{res.innerHTML=`<div class="msg ok"><strong>🎉 تهانينا! اجتزت مرحلة الفرز المبدئي.</strong><p>تمت مطابقة الشروط بنجاح، وسيتم نقلك الآن لاستكمال بيانات الطلب.</p></div>`;await wait(1800);show(3)}
+  }catch(e){res.innerHTML=`<div class="msg no"><strong>تعذر إتمام الفحص.</strong><p>${e.message}</p></div>`}
   $("scan").disabled=false;
 };
 
 /* المرحلة 3 */
 const Y=NOW.getFullYear();
-$("gy").innerHTML='<option value="">— اختر —</option>'+Array.from({length:6},(_,i)=>Y-i).map(y=><option>${y}</option>).join("");
+$("gy").innerHTML='<option value="">— اختر —</option>'+Array.from({length:6},(_,i)=>Y-i).map(y=>`<option>${y}</option>`).join("");
 $("w1").onchange=()=>{
   const o=MAJ.filter(m=>m!==$("w1").value);$("w2").disabled=!$("w1").value;
-  $("w2").innerHTML=$("w1").value?<option value="">لا أرغب برغبة ثانية</option>+o.map(m=><option>${m}</option>).join(""):'<option value="">اختر الرغبة الأولى أولاً</option>';
+  $("w2").innerHTML=$("w1").value?`<option value="">لا أرغب برغبة ثانية</option>`+o.map(m=>`<option>${m}</option>`).join(""):'<option value="">اختر الرغبة الأولى أولاً</option>';
 };
 [["qn","qd"],["tn","td"]].forEach(([c,i])=>$(c).onchange=e=>{$(i).disabled=e.target.checked;if(e.target.checked)$(i).value=""});
 const setErr=(id,m)=>{const e=$(id).parentElement.querySelector(".err");e.textContent=m||"";return !m};
@@ -279,7 +277,7 @@ async function sendToSheet(p){
   finally{clearTimeout(t)}
 }
 const setBusy=b=>{$("ov").classList.toggle("hide",!b);$("submit").disabled=b};
-const showMsg=(k,m)=>{$("subMsg").innerHTML=m?<div class="msg ${k}">${m}</div>:""};
+const showMsg=(k,m)=>{$("subMsg").innerHTML=m?`<div class="msg ${k}">${m}</div>`:""};
 $("submit").onclick=async()=>{
   let ok=true;const v=id=>$(id).value.trim();
   ok&=setErr("name",v("name").split(/\s+/).filter(Boolean).length>=4?"":"أدخل الاسم الرباعي كاملاً.");
@@ -310,8 +308,8 @@ $("submit").onclick=async()=>{
   apps.push(a);save();
   $("refNo").textContent=ref;
   const dd=NOW.getFullYear()+"/"+(NOW.getMonth()+1)+"/"+NOW.getDate()+"م";
-  const it=(l,v,f)=><div class="it${f?" full":""}">${l}: <b>${esc(v)}</b></div>;
-  $("rcpt").innerHTML=<b>المتقدم:</b> ${esc(a.name)}<br><b>الرغبة الأولى:</b> ${a.w1}<br><b>الرغبة الثانية:</b> ${a.w2}<br><b>تاريخ التقديم:</b> ${dd};
+  const it=(l,v,f)=>`<div class="it${f?" full":""}">${l}: <b>${esc(v)}</b></div>`;
+  $("rcpt").innerHTML=`<b>المتقدم:</b> ${esc(a.name)}<br><b>الرغبة الأولى:</b> ${a.w1}<br><b>الرغبة الثانية:</b> ${a.w2}<br><b>تاريخ التقديم:</b> ${dd}`;
   $("pRef").textContent=ref;
   $("pDt").innerHTML=it("اسم المتقدم",a.name)+it("رقم الهوية الوطنية",a.nid)+it("الرغبة الأولى",a.w1)+it("الرغبة الثانية",a.w2)+it("درجة القدرات",a.qd)+it("درجة التحصيلي",a.td)+it("نسبة الثانوية العامة",a.pct+"%")+it("سنة التخرج",a.gy+"م")+it("تاريخ التقديم",dd,1);
   show(4);
@@ -324,7 +322,7 @@ $("newApp").onclick=()=>{location.reload()};
 const filtered=()=>apps.filter(a=>!$("flt").value||a.w1===$("flt").value||a.w2===$("flt").value);
 function renderAdmin(){
   const l=filtered();$("cnt").textContent="عدد الطلبات: "+l.length;
-  $("tb").innerHTML=l.length?l.map((a,i)=><tr><td>${i+1}</td><td>${esc(a.name)}</td><td>${a.nid}</td><td>${a.age}</td><td>${a.gy}</td><td>${a.pct}</td><td>${a.qd}</td><td>${a.td}</td><td>${a.w1}</td><td>${a.w2}</td><td>${a.ph}</td><td>${a.ref}</td></tr>).join(""):'<tr><td colspan="12" style="text-align:center;color:var(--mu)">لا توجد طلبات مطابقة.</td></tr>';
+  $("tb").innerHTML=l.length?l.map((a,i)=>`<tr><td>${i+1}</td><td>${esc(a.name)}</td><td>${a.nid}</td><td>${a.age}</td><td>${a.gy}</td><td>${a.pct}</td><td>${a.qd}</td><td>${a.td}</td><td>${a.w1}</td><td>${a.w2}</td><td>${a.ph}</td><td>${a.ref}</td></tr>`).join(""):'<tr><td colspan="12" style="text-align:center;color:var(--mu)">لا توجد طلبات مطابقة.</td></tr>';
 }
 $("flt").onchange=renderAdmin;
 function csv(){
@@ -342,16 +340,8 @@ $("seed").onclick=()=>{
   N.forEach((n,i)=>apps.push({ref:"BRF-"+Y+"-DEMO"+(i+1),name:n,nid:"10"+(10000000+i*7351),age:19+i,gy:String(Y-i%4),pct:(82+i*3.1).toFixed(2),qd:i%3?String(70+i*4):"لا يوجد",td:i%2?"لا يوجد":String(75+i*3),w1:MAJ[i%2],w2:i%2?"لا يوجد":MAJ[1-i%2],ph:"05"+(50000000+i*91357),at:""}));
   save();renderAdmin();
 };
-$("clr").onclick=()=>{if($("clr").dataset.s){apps=[];save();renderAdmin();$("clr").textContent="مسح الطلبات";delete $("clr").dataset.s}else{$("clr").dataset.s=1;$("clr").textContent="تأكيد المسح"}};
-
-function unlockDemo() {
-  const pass = prompt("Pass:");
-  if (pass === "1234") {
-    document.getElementById("demoBox").style.display = "block";
-  } else if (pass !== null) {
-    alert("Wrong");
-  }
-}
+$("clr").onclick=()=>{if($("clr").dataset.s){apps=[];save();renderAdmin();$("clr").textContent="مسح الطلبات";delete $("clr").dataset.s}else{$("clr").dataset.s=1;$("clr").textContent="اضغط مرة أخرى للتأكيد"}};
+show(1);
 </script>
 </body>
 </html>
