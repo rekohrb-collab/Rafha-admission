@@ -202,7 +202,8 @@ const CONFIG={submitUrl:"https://script.google.com/macros/s/AKfycbxwfzF5AKZwGt_y
 document.querySelectorAll("img.lg").forEach((el, idx, arr) => { if (idx) el.src = arr[0].src; });
 
 let FILES={},PEND=null;
-const $=id=>document.getElementById(id), MAJ=["تقنية الدعم الفني للحاسب","تقنية الموارد البشرية"];
+const $=id=>document.getElementById(id);
+const MAJ=["تقنية الدعم الفني للحاسب","تقنية الموارد البشرية"];
 const NOW=new Date(), KEY="rafha_apps_v1";
 let step=1, apps=[];
 try{apps=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){apps=[]}
