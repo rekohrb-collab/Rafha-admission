@@ -249,7 +249,7 @@ list.innerHTML=T.map((t,i)=>`<li id="sl${i}"><span class="sp" style="opacity:${i
     const run=analyzeAttachments({cert,id});
     await wait(1400);const data=await run;
     const ageBad=data.age>25, gradBad=data.graduationYears>5;
-    const mark=(i,bad)=>$("sl"+i).innerHTML=<span>${bad?"❌":"✅"}</span>${T[i]};
+const mark=(i,bad)=>$("sl"+i).innerHTML=`<span>${bad?"❌":"✅"}</span>${T[i]}`;
     mark(0,ageBad);
     $("sl1").querySelector(".sp").style.opacity=1;await wait(1300);mark(1,gradBad);
     $("sl2").querySelector(".sp").style.opacity=1;await wait(1200);mark(2,ageBad||gradBad);
