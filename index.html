@@ -243,7 +243,7 @@ $("scan").onclick=async()=>{
   if(!cert||!id)return;
   const list=$("scanList"),res=$("result");res.innerHTML="";list.classList.remove("hide");
   const T=["قراءة بيانات الهوية والتحقق من الجنسية والعمر (≤ 25 سنة)","قراءة بيانات الشهادة والتحقق من تاريخ التخرج (≤ 5 سنوات)","مطابقة شروط القبول المباشر"];
-  list.innerHTML=T.map((t,i)=><li id="sl${i}"><span class="sp" style="opacity:${i?.3:1}"></span>${t}</li>).join("");
+list.innerHTML=T.map((t,i)=>`<li id="sl${i}"><span class="sp" style="opacity:${i?.3:1}"></span>${t}</li>`).join("");
   $("scan").disabled=true;
   try{
     const run=analyzeAttachments({cert,id});
