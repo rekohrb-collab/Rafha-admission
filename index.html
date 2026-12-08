@@ -342,8 +342,8 @@ $("seed").onclick=()=>{
   N.forEach((n,i)=>apps.push({ref:"BRF-"+Y+"-DEMO"+(i+1),name:n,nid:"10"+(10000000+i*7351),age:19+i,gy:String(Y-i%4),pct:(82+i*3.1).toFixed(2),qd:i%3?String(70+i*4):"لا يوجد",td:i%2?"لا يوجد":String(75+i*3),w1:MAJ[i%2],w2:i%2?"لا يوجد":MAJ[1-i%2],ph:"05"+(50000000+i*91357),at:""}));
   save();renderAdmin();
 };
-$("clr").onclick=()=>{if($("clr").dataset.s){apps=[];save();renderAdmin();$("clr").textContent="مسح الطلبات";delete $("clr").dataset.s}else{$("clr").dataset.s=1;$("clr").textContent="اضغط مرة أخرى للتأكيد"}};
-show(1);
+$("clr").onclick=()=>{if($("clr").dataset.s){apps=[];save();renderAdmin();$("clr").textContent="مسح الطلبات";delete $("clr").dataset.s}else{$("clr").dataset.s=1;$("clr").textContent="تأكيد المسح"}};
+
 function unlockDemo() {
   const pass = prompt("Pass:");
   if (pass === "1234") {
