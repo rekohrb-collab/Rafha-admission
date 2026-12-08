@@ -199,7 +199,8 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
 
 <script>
 const CONFIG={submitUrl:"https://script.google.com/macros/s/AKfycbxwfzF5AKZwGt_yWtHmeU0bwdEcDxzfmrM_OrUp8Qa6uEXdJig4H6mkXdtdVgv35hqw/exec",apiEndpoint:"" /* ضع رابط خدمة OCR/Vision هنا، تستقبل FormData(certificate,id) وتعيد JSON: {nationalityOk,age,graduationYears} */};
-document.querySelectorAll("img.lg").forEach((i,k,l)=>{if(k)i.src=l[0].src});
+document.querySelectorAll("img.lg").forEach((el, idx, arr) => { if (idx) el.src = arr[0].src; });
+
 let FILES={},PEND=null;
 const $=id=>document.getElementById(id), MAJ=["تقنية الدعم الفني للحاسب","تقنية الموارد البشرية"];
 const NOW=new Date(), KEY="rafha_apps_v1";
