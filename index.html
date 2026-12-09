@@ -250,6 +250,13 @@ $("scan").onclick=async()=>{
 });
     await wait(1400);const data=await run;
 window.docExtracted = data.extracted || {};
+    const ext = window.docExtracted;
+const hasExtracted = !!(ext.fullName || ext.idNumber || ext.birthDate || ext.graduationYear || ext.percentage);
+if (!hasExtracted) {
+  res.innerHTML = `<div class="msg no"><strong>تعذر قراءة بيانات المرفقات</strong><p>تأكد من وضوح صورة الهوية والشهادة وأنها مطابقة للشروط ثم أعد المحاولة.</p></div>`;
+  $("scan").disabled = false;
+  return;
+}
     const ageBad=data.age>25, gradBad=data.graduationYears>5;
     const mark=(i,bad)=>$("sl"+i).innerHTML=`<span>${bad?"❌":"✅"}</span>${T[i]}`;
     mark(0,ageBad);
