@@ -298,7 +298,7 @@ const showMsg=(k,m)=>{$("subMsg").innerHTML=m?`<div class="msg ${k}">${m}</div>`
 $("submit").onclick=async()=>{
   let ok=true;const v=id=>$(id).value.trim();
   ok&=setErr("name",v("name").split(/\s+/).filter(Boolean).length>=4?"":"أدخل الاسم الرباعي كاملاً");
-ok&=setErr("nid",/^[12]\d{9}$/.test(v("nid"))?"":"رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2");
+ok&=setErr("nid",/^1\d{9}$/.test(v("nid"))?"" : "رقم الهوية الوطنية يجب أن يكون 10 أرقام ويبدأ بالرقم 1");
 const norm = s => String(s || "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
 const ext = window.docExtracted || {};
 if (ext.fullName && norm(v("name")) !== norm(ext.fullName)) ok &= setErr("name", "الاسم غير مطابق للمرفق المرفوع");
