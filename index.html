@@ -263,13 +263,15 @@ const mark = (i, bad) => `${$("s1" + i).innerHTML = `<span>${bad ? "❌" : "✔"
 mark(0, ageBad);
 $("s11").querySelector(".sp").style.opacity = 1; await wait(1200); mark(1, gradBad);
 $("s12").querySelector(".sp").style.opacity = 1; await wait(1200); mark(2, ageBad || gradBad || notEligible);
-if (ageBad || gradBad || notEligible) {
+if (ageBad || gradBad || notEligible || data.eligible !== true) {
   const reasonText = Array.isArray(data.reasons) && data.reasons.length
-    ? data.reasons.join(" — ")
-    : "المرفقات غير مطابقة لشروط القبول المباشر.";
-  res.innerHTML = `<div class="msg no"><strong>نعتذر منك، لا يمكن استكمال الطلب</strong><p>نعتذر منك، لا يمكن استكمال الطلب لعدم مطابقة الشروط (${reasonText}). نشكر لك اهتمامك ونتمنى لك التوفيق.</p></div>`;
+    ? data.reasons.join(" - ")
+    : "المرفقات غير مطابقة لشروط القبول المباشر";
+  res.innerHTML = `<div class="msg no"><strong>نعتذر منك، لا يمكن استكمال الطلب لعدم مطابقة الشروط:</strong><p>${reasonText}.</p></div>`;
 } else {
-  res.innerHTML = `<div class="msg ok"><strong>تم التحقق بنجاح</strong><p>تمت مطابقة شروط القبول المباشر بنجاح، وسيتم نقلك الآن لاستكمال بياناتك.</p></div>`;await wait(1800); show(3);
+  res.innerHTML = `<div class="msg ok"><strong>تم التحقق بنجاح</strong><p>أنت مستوفٍ لشروط القبول المباشر مبدئياً، وسيتم نقلك الآن لاستكمال بياناتك.</p></div>`;
+  await wait(1800);
+  show(3);
 }
   }catch(e){res.innerHTML=`<div class="msg no"><strong>تعذر إتمام الفحص.</strong><p>${e.message}</p></div>`}
   $("scan").disabled=false;
