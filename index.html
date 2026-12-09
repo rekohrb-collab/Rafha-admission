@@ -245,11 +245,11 @@ $("scan").onclick=async()=>{
   list.innerHTML=T.map((t,i)=>`<li id="sl${i}"><span class="sp" style="opacity:${i?.3:1}"></span>${t}</li>`).join("");
   $("scan").disabled=true;
   try{
-    const run = analyzeAttachments({
+    const data = await analyzeAttachments({
   cert: await compressImage(cert),
   id: await compressImage(id)
 });
-    window.docEligible = data.eligible === true;
+window.docEligible = data.eligible === true;
 window.docExtracted = data.extracted || {};
     const ext = window.docExtracted;
 const hasExtracted = !!(ext.fullName || ext.idNumber || ext.birthDate || ext.graduationYear || ext.percentage);
