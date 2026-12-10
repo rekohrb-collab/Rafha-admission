@@ -179,20 +179,34 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
 <!-- الإدارة -->
 <section id="s5" class="hide">
   <div class="card">
-    <h2>بوابة الموظف / إدارة الطلبات</h2>
-    <p style="color:var(--mu);margin-top:0">المتقدمون الذين اجتازوا الفرز المبدئي وأكملوا بياناتهم. (عرض تجريبي: يجب حماية هذه الصفحة بتسجيل دخول عند النشر الفعلي.)</p>
-    <div class="row" style="margin-top:0">
-      <select id="flt" style="max-width:260px"><option value="">كل التخصصات</option><option>تقنية الدعم الفني للحاسب</option><option>تقنية الموارد البشرية</option></select>
-      <button class="btn" id="exp">⬇️ تصدير Excel / CSV</button>
-      <button class="btn out" id="csvView">عرض / نسخ CSV</button>
-      <button class="btn sec" id="seed">إضافة بيانات تجريبية</button>
-      <button class="btn out" id="clr">مسح الطلبات</button>
-      <strong id="cnt" style="margin-inline-start:auto"></strong>
+      <h2>بوابة الموظف / إدارة الطلبات</h2>
+
+      <div id="staffAuth" style="max-width:380px;margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
+        <div style="font-weight:700;margin-bottom:8px">تسجيل دخول الموظف</div>
+        <input id="admUser" type="text" placeholder="اسم المستخدم" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:6px">
+        <input id="admPass" type="password" placeholder="كلمة المرور" style="width:100%;padding:8px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:6px">
+        <button class="btn" id="admLoginBtn" type="button">دخول</button>
+        <div id="admErr" style="color:#dc2626;font-size:13px;margin-top:8px"></div>
+      </div>
+
+      <div id="staffPanel" class="hide">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <p style="color:var(--mu);margin:0">المتقدمون الذين اجتازوا الفرز المبدئي وأكملوا بياناتهم.</p>
+          <button class="btn out" id="admLogoutBtn" type="button">تسجيل خروج</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="flt" style="max-width:260px"><option value="">كل التخصصات</option></select>
+          <button class="btn" id="exp">تصدير Excel / CSV</button>
+          <button class="btn out" id="csvView">عرض / نسخ CSV</button>
+          <button class="btn sec" id="seed">إضافة بيانات تجريبية</button>
+          <button class="btn out" id="clr">مسح الطلبات</button>
+          <strong id="cnt" style="margin-inline-start:auto"></strong>
+        </div>
+        <textarea id="csvBox" class="hide" rows="7" dir="ltr" readonly style="width:100%;margin-top:10px;font-family:monospace"></textarea>
+        <div class="tw" style="margin-top:14px"><table><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>العمر</th><th>سنة التخرج</th><th>النسبة</th><th>القدرات</th><th>التحصيلي</th><th>الرغبة الأولى</th><th>الرغبة الثانية</th></tr></thead><tbody></tbody></table></div>
+      </div>
     </div>
-    <textarea id="csvBox" class="hide" rows="7" dir="ltr" readonly style="margin-top:12px"></textarea>
-    <div class="tw" style="margin-top:14px"><table><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>العمر</th><th>سنة التخرج</th><th>النسبة</th><th>القدرات</th><th>التحصيلي</th><th>الرغبة الأولى</th><th>الرغبة الثانية</th><th>الجوال</th><th>الرقم المرجعي</th></tr></thead><tbody id="tb"></tbody></table></div>
-  </div>
-</section>
+  </section>
 </main>
 <div class="ov hide" id="ov"><div class="ovb"><div class="sp"></div>جارٍ رفع المرفقات وإرسال الطلب…<br><small style="font-weight:400;color:var(--mu)">يرجى عدم إغلاق الصفحة</small></div></div>
 <footer>الكلية التقنية برفحاء — المؤسسة العامة للتدريب التقني والمهني</footer>
@@ -408,7 +422,38 @@ async function compressImage(file, maxWidth = 1280, quality = 0.8) {
     };
     img.src = url;
   });
+} 
+  const ADMIN_USER = "Rakan01";
+const ADMIN_PASS = "Raksom2027@@";
+const STAFF_KEY = "rafha_staff_auth_ok";
+
+function syncStaffView() {
+  const authed = sessionStorage.getItem(STAFF_KEY) === "1";
+  const authBox = $("staffAuth");
+  const panelBox = $("staffPanel");
+  if (authBox) authBox.classList.toggle("hide", authed);
+  if (panelBox) panelBox.classList.toggle("hide", !authed);
 }
+
+$("admLoginBtn")?.addEventListener("click", () => {
+  const u = ($("admUser")?.value || "").trim();
+  const p = ($("admPass")?.value || "").trim();
+  const err = $("admErr");
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    sessionStorage.setItem(STAFF_KEY, "1");
+    if (err) err.textContent = "";
+    syncStaffView();
+  } else if (err) {
+    err.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة";
+  }
+});
+
+$("admLogoutBtn")?.addEventListener("click", () => {
+  sessionStorage.removeItem(STAFF_KEY);
+  syncStaffView();
+});
+
+syncStaffView();
 </script>
 </body>
 </html>
