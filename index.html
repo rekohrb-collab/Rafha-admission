@@ -433,6 +433,9 @@ function syncStaffView() {
   const panelBox = $("staffPanel");
   if (authBox) authBox.classList.toggle("hide", authed);
   if (panelBox) panelBox.classList.toggle("hide", !authed);
+  if (authed) {
+    $("flt")?.dispatchEvent(new Event("change"));
+  }
 }
 
 $("admLoginBtn")?.addEventListener("click", () => {
