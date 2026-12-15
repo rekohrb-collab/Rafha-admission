@@ -216,7 +216,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px}
 <footer>الكلية التقنية برفحاء — المؤسسة العامة للتدريب التقني والمهني</footer>
 
 <script>
-const CONFIG={submitUrl:"https://script.google.com/macros/s/AKfycbxwfzfSAKZwdT_yktHneUHWuEcDXzfnrM_DrUp6QeBiEkdJig4H6wXdtdVgu35hqw/exec",apiEndpoint:"https://rafha-admission-check.reko-hrb.workers.dev"};
+const CONFIG={submitUrl:"https://script.google.com/macros/s/AKfycbxwfzF5AKZwGt_yWtHmeU0bwdEcDxzfmrM_OrUp8Qa6uEXdJig4H6mkXdtdVgv35hqw/exec",apiEndpoint:"https://rafha-admission-check.reko-hrb.workers.dev"};
 document.querySelectorAll("img.lg").forEach((i,k,l)=>{if(k)i.src=l[0].src});
 let FILES={},PEND=null;
 const $=id=>document.getElementById(id), MAJ=["تقنية الدعم الفني للحاسب","تقنية الموارد البشرية"];
@@ -227,12 +227,6 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(apps))}catch(e){}};
 
 /* التنقل */
 const LABELS=["الشروط والتنويه","رفع المرفقات","بيانات المتقدم","التأكيد"];
-  const cleanDigits = s => String(s || "").replace(/\D/g, "");
-function isAlreadyApplied(idVal) {
-  const target = cleanDigits(idVal);
-  if (!target || !Array.isArray(apps)) return false;
-  return apps.some(item => cleanDigits(item && item.nid) === target);
-}
 function show(n){
   if (n >= 3 && window.docEligible === false) return;
   step=n;["s1","s2","s3","s4","s5"].forEach((s,i)=>$(s).classList.toggle("hide",i+1!==n));
@@ -257,13 +251,10 @@ async function analyzeAttachments(files){
   const fd=new FormData();fd.append("certificate",files.cert);fd.append("id",files.id);
   const r=await fetch(CONFIG.apiEndpoint,{method:"POST",body:fd});
   if(!r.ok)throw new Error("تعذر الاتصال بخدمة القراءة.");
- const out = await r.json();
-const foundId =
-  (out && (out.idNumber || out.nationalId || out.nid || (out.extracted && (out.extracted.idNumber || out.extracted.nationalId)))) || "";
-if (foundId && isAlreadyApplied(foundId)) {
-  return { ...out, eligible: false, alreadyApplied: true, reasons: ["تعذر بسبب تم التقديم سابقاً وسيتم التواصل معكم في حال الانتهاء من الفرز"] };
+  return await r.json();
 }
-return out;
+$("demoOn").onchange=e=>$("scen").classList.toggle("hide",!e.target.checked);
+$("scan").onclick=async()=>{
   const cert=$("f1").files[0],id=$("f2").files[0];FILES={cert,id};
   $("e1").textContent=cert?"":"هذا المرفق إلزامي.";$("e2").textContent=id?"":"هذا المرفق إلزامي.";
   if(!cert||!id)return;
@@ -366,11 +357,6 @@ $("submit").onclick=async()=>{
     await sendToSheet({refNumber:ref,fullName:a.name,nationalId:a.nid,birthDate:a.dob,gradYear:a.gy,gpa:a.pct,qudurat:a.qd,tahsili:a.td,firstChoice:a.w1,secondChoice:a.w2,phone:a.ph,status:"اجتاز الفرز المبدئي",certBase64:c.data,certType:c.type,idBase64:i.data,idType:i.type});
   }catch(e){setBusy(false);showMsg("no","<strong>تعذر إرسال الطلب.</strong><br>"+esc(e.message)+"<br>بياناتك محفوظة في النموذج، اضغط «إرسال طلب القبول المباشر» للمحاولة مرة أخرى (بنفس الرقم المرجعي).");return}
   setBusy(false);PEND=null;
-  if (isAlreadyApplied(a.nid)) {
-  setBusy(false);
-  showMsg("no", "<strong>تعذر بسبب تم التقديم سابقاً</strong><p>تعذر بسبب تم التقديم سابقاً وسيتم التواصل معكم في حال الانتهاء من الفرز.</p>");
-  return;
-}
   apps.push(a);save();
   $("refNo").textContent=ref;
   const dd=NOW.getFullYear()+"/"+(NOW.getMonth()+1)+"/"+NOW.getDate()+"م";
